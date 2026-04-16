@@ -16,6 +16,7 @@ Bandwidth optimisations:
 
 import sys
 import time
+import os
 
 import cv2
 import requests
@@ -23,7 +24,10 @@ import requests
 from config import settings
 
 # ── Tunables ───────────────────────────────────────
-SERVER_URL = f"http://127.0.0.1:{settings.PORT}/api/frame"
+SERVER_URL = os.getenv(
+    "SERVER_URL",
+    f"http://127.0.0.1:{settings.PORT}/api/frame",
+)
 JPEG_QUALITY = 60          # 0-100, lower = smaller payload
 RESIZE_W = settings.FRAME_WIDTH    # 640
 RESIZE_H = settings.FRAME_HEIGHT   # 480
