@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Traffic Violation Detection</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <header>
+        <h1>Traffic Violation Detection System</h1>
+        <div id="status" class="status offline">Disconnected</div>
+    </header>
+
+    <main>
+        <!-- Live feed -->
+        <section class="feed-panel">
+            <h2>Live Feed</h2>
+            <div class="video-container">
+                <img id="video-feed" alt="Waiting for stream…" />
+            </div>
+        </section>
+
+        <!-- Stats cards -->
+        <section class="stats-panel">
+            <h2>Statistics</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-value" id="stat-total">0</span>
+                    <span class="stat-label">Total</span>
+                </div>
+                <div class="stat-card helmet">
+                    <span class="stat-value" id="stat-helmet">0</span>
+                    <span class="stat-label">No Helmet</span>
+                </div>
+                <div class="stat-card signal">
+                    <span class="stat-value" id="stat-signal">0</span>
+                    <span class="stat-label">Signal Jump</span>
+                </div>
+                <div class="stat-card speed">
+                    <span class="stat-value" id="stat-speed">0</span>
+                    <span class="stat-label">Speeding</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Violation log table -->
+        <section class="log-panel">
+            <h2>Recent Violations</h2>
+            <table id="violations-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Type</th>
+                        <th>Track</th>
+                        <th>Plate</th>
+                        <th>Confidence</th>
+                        <th>Speed</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+/* ── Reset & base ──────────────────────────────── */
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: #0f1117;
+    color: #e2e4e9;
+    min-height: 100vh;
+}
+
+/* ── Header ────────────────────────────────────── */
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 2rem;
+    background: #161923;
+    border-bottom: 1px solid #262a36;
+}
+
+header h1 {
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
+.status {
+    padding: 0.3rem 0.8rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.status.online  { background: #14532d; color: #4ade80; }
+.status.offline { background: #450a0a; color: #f87171; }
+
+/* ── Main layout ───────────────────────────────── */
+main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+section h2 {
+    font-size: 1rem;
+    margin-bottom: 0.75rem;
+    color: #9ca3af;
+}
+
+/* ── Video feed ────────────────────────────────── */
+.video-container {
+    background: #000;
+    border-radius: 8px;
+    overflow: hidden;
+    aspect-ratio: 4/3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.video-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* ── Stats grid ────────────────────────────────── */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+}
+
+.stat-card {
+    background: #161923;
+    border: 1px solid #262a36;
+    border-radius: 8px;
+    padding: 1.2rem;
+    text-align: center;
+}
+
+.stat-card .stat-value {
+    display: block;
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.stat-card .stat-label {
+    font-size: 0.8rem;
+    color: #6b7280;
+    margin-top: 0.25rem;
+}
+
+.stat-card.helmet .stat-value { color: #f59e0b; }
+.stat-card.signal .stat-value { color: #ef4444; }
+.stat-card.speed  .stat-value { color: #3b82f6; }
+
+/* ── Table ─────────────────────────────────────── */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #161923;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+thead {
+    background: #1e2231;
+}
+
+th, td {
+    padding: 0.65rem 1rem;
+    text-align: left;
+    font-size: 0.85rem;
+}
+
+th {
+    color: #9ca3af;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    letter-spacing: 0.05em;
+}
+
+tbody tr {
+    border-top: 1px solid #262a36;
+}
+
+tbody tr:hover {
+    background: #1a1e2e;
+}
+
+/* ── Responsive ────────────────────────────────── */
+@media (max-width: 768px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

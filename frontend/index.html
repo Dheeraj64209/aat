@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Traffic Violations Dashboard</title>
+    <style>
+        /* ── Reset ─────────────────────────────────── */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ── Base ──────────────────────────────────── */
+        body {
+            font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+            background: #0b0d13;
+            color: #d1d5db;
+            min-height: 100vh;
+        }
+
+        /* ── Header ────────────────────────────────── */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.9rem 1.8rem;
+            background: #131620;
+            border-bottom: 1px solid #1e2233;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .header-left .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ef4444;
+        }
+
+        .header-left .dot.online { background: #22c55e; }
+
+        header h1 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #f3f4f6;
+        }
+
+        #connection-badge {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 0.25rem 0.7rem;
+            border-radius: 999px;
+        }
+
+        #connection-badge.online  { background: #14532d; color: #4ade80; }
+        #connection-badge.offline { background: #450a0a; color: #f87171; }
+
+        /* ── Layout ────────────────────────────────── */
+        main {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 1.5rem 1.2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.4rem;
+        }
+
+        /* ── Stats cards ───────────────────────────── */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.9rem;
+        }
+
+        .card {
+            background: #131620;
+            border: 1px solid #1e2233;
+            border-radius: 10px;
+            padding: 1.1rem 1rem;
+            text-align: center;
+        }
+
+        .card .num {
+            display: block;
+            font-size: 2rem;
+            font-weight: 700;
+            line-height: 1.1;
+        }
+
+        .card .label {
+            display: block;
+            font-size: 0.72rem;
+            color: #6b7280;
+            margin-top: 0.3rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .card.total         .num { color: #e5e7eb; }
+        .card.helmet        .num { color: #f59e0b; }
+        .card.line_crossing .num { color: #ef4444; }
+        .card.speed         .num { color: #3b82f6; }
+
+        /* ── Filter row ────────────────────────────── */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .toolbar h2 {
+            font-size: 0.95rem;
+            color: #9ca3af;
+        }
+
+        .toolbar select {
+            background: #131620;
+            color: #d1d5db;
+            border: 1px solid #1e2233;
+            border-radius: 6px;
+            padding: 0.35rem 0.6rem;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        /* ── Table ─────────────────────────────────── */
+        .table-wrap {
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #1e2233;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #131620;
+        }
+
+        thead { background: #181c2a; }
+
+        th {
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0.7rem 1rem;
+            text-align: left;
+        }
+
+        td {
+            font-size: 0.82rem;
+            padding: 0.6rem 1rem;
+            border-top: 1px solid #1e2233;
+        }
+
+        tbody tr:hover { background: #161b2b; }
+
+        /* plate column — monospace */
+        td.plate {
+            font-family: "Cascadia Mono", "Fira Code", "Consolas", monospace;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+        }
+
+        /* violation type badges */
+        .badge {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 0.15rem 0.55rem;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .badge.helmet        { background: #422006; color: #fbbf24; }
+        .badge.speed         { background: #172554; color: #60a5fa; }
+        .badge.line_crossing { background: #450a0a; color: #f87171; }
+
+        /* empty state */
+        .empty {
+            text-align: center;
+            padding: 2.5rem 1rem;
+            color: #4b5563;
+            font-size: 0.85rem;
+        }
+
+        /* ── Refresh ticker ────────────────────────── */
+        #ticker {
+            font-size: 0.7rem;
+            color: #4b5563;
+            text-align: right;
+        }
+
+        /* ── Responsive ────────────────────────────── */
+        @media (max-width: 700px) {
+            .cards { grid-template-columns: repeat(2, 1fr); }
+            th:nth-child(4), td:nth-child(4) { display: none; } /* hide confidence */
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── Header ──────────────────────────────────── -->
+<header>
+    <div class="header-left">
+        <span class="dot" id="status-dot"></span>
+        <h1>Traffic Violations</h1>
+    </div>
+    <span id="connection-badge" class="offline">Connecting</span>
+</header>
+
+<!-- ── Main ────────────────────────────────────── -->
+<main>
+
+    <!-- Stats -->
+    <section class="cards">
+        <div class="card total">
+            <span class="num" id="s-total">-</span>
+            <span class="label">Total</span>
+        </div>
+        <div class="card helmet">
+            <span class="num" id="s-helmet">-</span>
+            <span class="label">No Helmet</span>
+        </div>
+        <div class="card line_crossing">
+            <span class="num" id="s-line_crossing">-</span>
+            <span class="label">Line Crossing</span>
+        </div>
+        <div class="card speed">
+            <span class="num" id="s-speed">-</span>
+            <span class="label">Speeding</span>
+        </div>
+    </section>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+        <h2>Recent Violations</h2>
+        <select id="type-filter">
+            <option value="">All types</option>
+            <option value="helmet">No Helmet</option>
+            <option value="line_crossing">Line Crossing</option>
+            <option value="speed">Speeding</option>
+        </select>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Plate</th>
+                    <th>Violation</th>
+                    <th>Time</th>
+                    <th>Confidence</th>
+                    <th>Speed</th>
+                </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+        </table>
+    </div>
+
+    <div id="ticker"></div>
+</main>
+
+<!-- ── Script ──────────────────────────────────── -->
+<script>
+(function () {
+    "use strict";
+
+    // ── Config ────────────────────────────────────
+    const API       = "/api";
+    const POLL_SEC  = 5;            // auto-refresh every 5 s
+    const PAGE_SIZE = 30;
+
+    // ── DOM refs ──────────────────────────────────
+    const $rows   = document.getElementById("rows");
+    const $filter = document.getElementById("type-filter");
+    const $badge  = document.getElementById("connection-badge");
+    const $dot    = document.getElementById("status-dot");
+    const $ticker = document.getElementById("ticker");
+    const $sTotal = document.getElementById("s-total");
+    const $sHelm  = document.getElementById("s-helmet");
+    const $sLine  = document.getElementById("s-line_crossing");
+    const $sSpeed = document.getElementById("s-speed");
+
+    // ── State ─────────────────────────────────────
+    let online    = false;
+    let lastFetch = null;
+
+    // ── Helpers ───────────────────────────────────
+    function setOnline(state) {
+        online = state;
+        $badge.textContent = state ? "Connected" : "Offline";
+        $badge.className   = state ? "online" : "offline";
+        $dot.className     = "dot" + (state ? " online" : "");
+    }
+
+    function formatTime(iso) {
+        if (!iso) return "--";
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return iso;
+        return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+
+    function badgeHTML(type) {
+        const labels = {
+            helmet:        "No Helmet",
+            speed:         "Speed",
+            line_crossing: "Line Cross",
+        };
+        return `<span class="badge ${type}">${labels[type] || type}</span>`;
+    }
+
+    // ── Fetch stats ───────────────────────────────
+    async function fetchStats() {
+        try {
+            const res  = await fetch(`${API}/stats`);
+            if (!res.ok) throw res;
+            const data = await res.json();
+
+            $sTotal.textContent = data.total          ?? 0;
+            $sHelm.textContent  = data.helmet         ?? 0;
+            $sLine.textContent  = data.line_crossing  ?? 0;
+            $sSpeed.textContent = data.speed           ?? 0;
+
+            setOnline(true);
+        } catch {
+            setOnline(false);
+        }
+    }
+
+    // ── Fetch violations ──────────────────────────
+    async function fetchViolations() {
+        try {
+            const type = $filter.value;
+            let url = `${API}/violations?limit=${PAGE_SIZE}`;
+            if (type) url += `&violation_type=${type}`;
+
+            const res  = await fetch(url);
+            if (!res.ok) throw res;
+            const rows = await res.json();
+
+            renderTable(rows);
+            setOnline(true);
+            lastFetch = new Date();
+            $ticker.textContent = `Updated ${formatTime(lastFetch.toISOString())}`;
+        } catch {
+            setOnline(false);
+        }
+    }
+
+    // ── Render table ──────────────────────────────
+    function renderTable(rows) {
+        if (!rows.length) {
+            $rows.innerHTML = `
+                <tr><td colspan="5" class="empty">
+                    No violations recorded yet.
+                </td></tr>`;
+            return;
+        }
+
+        let html = "";
+        for (const v of rows) {
+            const plate = v.plate_number || v.plate_text || "--";
+            const type  = v.violation_type || v.type;
+            const time  = formatTime(v.timestamp || v.created_at);
+            const conf  = v.confidence != null ? (v.confidence * 100).toFixed(0) + "%" : "--";
+            const speed = v.speed_kmh != null ? v.speed_kmh + " km/h" : "--";
+
+            html += `<tr>
+                <td class="plate">${plate}</td>
+                <td>${badgeHTML(type)}</td>
+                <td>${time}</td>
+                <td>${conf}</td>
+                <td>${speed}</td>
+            </tr>`;
+        }
+
+        $rows.innerHTML = html;
+    }
+
+    // ── Filter change → immediate refresh ─────────
+    $filter.addEventListener("change", fetchViolations);
+
+    // ── Boot ──────────────────────────────────────
+    fetchStats();
+    fetchViolations();
+    setInterval(() => { fetchStats(); fetchViolations(); }, POLL_SEC * 1000);
+})();
+</script>
+
+</body>
+</html>

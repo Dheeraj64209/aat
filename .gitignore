@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.pyo
+.env
+venv/
+.venv/
+data/violations.db
+data/snapshots/*
+!data/snapshots/.gitkeep
+models/*.pt
+*.egg-info/
+dist/
+build/
+.mypy_cache/
+.ruff_cache/
